@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import QRCodeStyling from "qr-code-styling"
 import Navbar from "../../components/Navbar"
 import { API_BASE_URL, apiRequest } from "../../lib/api"
@@ -195,6 +196,7 @@ export function BulkGenerateContent({ embedded = false }) {
   const [uploadStatus, setUploadStatus] = useState("")
   const [recentJobs, setRecentJobs] = useState([])
   const [loadingJobs, setLoadingJobs] = useState(false)
+  const [bulkAccess, setBulkAccess] = useState(null)
   const [activeBulkJobId, setActiveBulkJobId] = useState("")
   const [editingJobId, setEditingJobId] = useState("")
   const [jobAnalysis, setJobAnalysis] = useState(null)
@@ -381,6 +383,20 @@ export function BulkGenerateContent({ embedded = false }) {
   }, [])
 
   useEffect(() => {
+    const token = getAuthToken()
+    if (!token) return
+
+    const controller = new AbortController()
+    apiRequest("/qr/bulk/access", {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    }).then(({ access }) => setBulkAccess(access)).catch(() => {
+      // The bulk submission endpoints enforce access even if this check is unavailable.
+    })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
     if (!previewRef.current || !previewContent.trim()) {
       if (previewRef.current) previewRef.current.innerHTML = ""
       return
@@ -436,6 +452,7 @@ export function BulkGenerateContent({ embedded = false }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (bulkAccess?.canGenerate === false) return
     setError("")
     setSuccess("")
 
@@ -487,6 +504,11 @@ export function BulkGenerateContent({ embedded = false }) {
         setJobAnalysis(analysisData.analysis || null)
       }
     } catch (submitError) {
+      if (submitError.code === "BULK_ACCESS_EXPIRED") {
+        setBulkAccess({ canGenerate: false })
+        setUploadStatus("")
+        return
+      }
       setError(submitError.message || `Failed to ${editingJobId ? "update" : "create"} bulk job`)
       setUploadStatus("Upload failed. You can select the CSV again and retry.")
       if (csvInputRef.current) {
@@ -583,10 +605,22 @@ export function BulkGenerateContent({ embedded = false }) {
   const shouldShowActiveBulkError =
     Boolean(activeBulkJob?.errorMessage) &&
     (!activeBulkJob?.qrType || activeBulkJob.qrType === qrType)
+  const bulkAccessEnded = bulkAccess?.canGenerate === false
 
   const content = (
     <main className="mx-auto max-w-[90rem] px-4 py-10 md:px-5">
         <h1 className="text-3xl font-bold">Bulk QR Generator</h1>
+
+        {bulkAccessEnded ? (
+          <div role="status" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <p>Bulk access has ended. Existing ZIPs remain available in your job history.</p>
+            <Link href="/pricing" className="font-semibold underline underline-offset-2">View plans</Link>
+          </div>
+        ) : bulkAccess?.canGenerate && bulkAccess.source === "trial" ? (
+          <p className="mt-4 text-sm text-slate-600">
+            Free bulk access ends <time dateTime={bulkAccess.expiresAt}>{new Date(bulkAccess.expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>.
+          </p>
+        ) : null}
 
         <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
           <form id="bulk-qr-form" onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:max-h-[78vh] xl:overflow-y-auto xl:pr-3">
@@ -871,7 +905,7 @@ export function BulkGenerateContent({ embedded = false }) {
             {!!error && <p className="text-sm text-red-600">{error}</p>}
             {!!success && <p className="text-sm text-green-700">{success}</p>}
 
-            <button form="bulk-qr-form" type="submit" disabled={isSubmitting} className="px-4 py-2 bg-black text-white rounded disabled:opacity-60">
+            <button form="bulk-qr-form" type="submit" disabled={isSubmitting || bulkAccessEnded} className="px-4 py-2 bg-black text-white rounded disabled:opacity-60">
               {isSubmitting ? (editingJobId ? "Updating..." : "Generating...") : (editingJobId ? "Update Bulk QR" : "Generate Bulk QR")}
             </button>
           </section>

@@ -26,6 +26,7 @@ export const pricingTiers = [
     features: [
       "Unlimited single QR generation",
       "Core styles, colors, and logo support",
+      "Unlimited CSV bulk generation and ZIP export for your first 3 months",
       "Bulk dashboard visibility",
       "Public feedback and rating flows",
     ],

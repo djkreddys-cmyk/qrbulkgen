@@ -7,6 +7,7 @@ const csvParser = require("csv-parser");
 const { query } = require("../db/postgres");
 const { createHttpError } = require("../lib/http-error");
 const { requireAuth } = require("../middleware/auth");
+const { loadBulkAccess, requireBulkAccess } = require("../middleware/bulk-access");
 const { trackEvent } = require("../services/analytics");
 const { enqueueBulkQrJob } = require("../services/queue");
 const { normalizeSingleQrPayload } = require("../services/qr-single");
@@ -362,9 +363,15 @@ async function parseCsvRows(csvPath) {
   });
 }
 
+bulkRouter.get("/bulk/access", requireAuth, async (req, res) => {
+  const access = await loadBulkAccess(req.user.id);
+  res.set("Cache-Control", "no-store").json({ access });
+});
+
 bulkRouter.post(
   "/bulk/upload",
   requireAuth,
+  requireBulkAccess,
   upload.single("file"),
   async (req, res, next) => {
   try {
@@ -472,6 +479,7 @@ bulkRouter.post(
 bulkRouter.put(
   "/jobs/:id/bulk",
   requireAuth,
+  requireBulkAccess,
   upload.single("file"),
   async (req, res, next) => {
   try {
