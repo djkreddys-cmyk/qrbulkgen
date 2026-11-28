@@ -26,7 +26,7 @@ export default function PricingPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          itemListElement: pricingTiers.map((tier, index) => ({
+          itemListElement: pricingTiers.filter((tier) => tier.monthlyPrice !== null).map((tier, index) => ({
             "@type": "Offer",
             position: index + 1,
             name: tier.name,
@@ -53,8 +53,7 @@ export default function PricingPage() {
             <p className="text-sm uppercase tracking-[0.22em] text-slate-300">What happens next</p>
             <h2 className="mt-3 text-3xl font-bold">Move from landing page to actual product usage without confusion.</h2>
             <p className="mt-4 leading-7 text-slate-300">
-              Every pricing CTA points into signup, login, or generator flows so the product funnel stays
-              coherent from first visit to first generated asset.
+              Start creating QR codes, or contact us to discuss a Scale plan for your team.
             </p>
           </div>
           <div className="grid gap-4">

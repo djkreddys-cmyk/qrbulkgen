@@ -24,7 +24,7 @@ export default function Home() {
           name: "QRBulkGen",
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, Android",
-          offers: pricingTiers.map((tier) => ({
+          offers: pricingTiers.filter((tier) => tier.monthlyPrice !== null).map((tier) => ({
             "@type": "Offer",
             name: tier.name,
             price: tier.monthlyPrice,

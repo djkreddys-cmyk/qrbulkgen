@@ -596,7 +596,9 @@ export default function HomePageClient() {
                 {tier.name}
               </p>
               <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-                <p className="text-4xl font-black">{formatPlanPrice(tier.monthlyPrice)}</p>
+                <p className={`font-black ${tier.monthlyPrice === null ? "text-3xl" : "text-4xl"}`}>
+                  {formatPlanPrice(tier.monthlyPrice)}
+                </p>
                 {tier.monthlyPrice > 0 && <span className="text-sm">/ month</span>}
               </div>
               <p className={`mt-2 ${tier.featured ? "text-slate-300" : "text-slate-600"}`}>{tier.billing}</p>

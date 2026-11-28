@@ -9,8 +9,11 @@ const rupeeFormat = new Intl.NumberFormat("en-IN", {
 });
 
 export function formatPlanPrice(price) {
+  if (price === null) return "Contact Sales";
   return price === 0 ? "Free" : rupeeFormat.format(price);
 }
+
+const scaleEnquiry = "Hi, I'd like to learn about the QRBulkGen Scale plan.";
 
 export const pricingTiers = [
   {
@@ -29,7 +32,8 @@ export const pricingTiers = [
   },
   {
     name: "Growth",
-    monthlyPrice: 2700,
+    monthlyPrice: 299,
+    termPrices: { 3: 799, 6: 1299, 12: 1999 },
     billing: "For active operations teams running weekly campaigns",
     ctaLabel: "Start Growth",
     ctaHref: "/login",
@@ -44,10 +48,10 @@ export const pricingTiers = [
   },
   {
     name: "Scale",
-    monthlyPrice: 9200,
+    monthlyPrice: null,
     billing: "For larger catalogs, events, and fulfillment programs",
-    ctaLabel: "Talk to Sales",
-    ctaHref: "/pricing",
+    ctaLabel: "Contact Sales",
+    ctaHref: `https://wa.me/917036797909?text=${encodeURIComponent(scaleEnquiry)}`,
     summary: "Built for operations that need high confidence, faster support, and predictable output.",
     features: [
       "Priority support and launch help",
