@@ -1,9 +1,21 @@
 export const siteUrl = "https://www.qrbulkgen.com";
 
+export const pricingCurrency = "INR";
+
+const rupeeFormat = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: pricingCurrency,
+  maximumFractionDigits: 0,
+});
+
+export function formatPlanPrice(price) {
+  return price === 0 ? "Free" : rupeeFormat.format(price);
+}
+
 export const pricingTiers = [
   {
     name: "Starter",
-    price: "Free",
+    monthlyPrice: 0,
     billing: "For testing workflows and shipping quick campaigns",
     ctaLabel: "Create Free Account",
     ctaHref: "/login",
@@ -17,7 +29,7 @@ export const pricingTiers = [
   },
   {
     name: "Growth",
-    price: "$29/mo",
+    monthlyPrice: 2700,
     billing: "For active operations teams running weekly campaigns",
     ctaLabel: "Start Growth",
     ctaHref: "/login",
@@ -32,7 +44,7 @@ export const pricingTiers = [
   },
   {
     name: "Scale",
-    price: "$99/mo",
+    monthlyPrice: 9200,
     billing: "For larger catalogs, events, and fulfillment programs",
     ctaLabel: "Talk to Sales",
     ctaHref: "/pricing",

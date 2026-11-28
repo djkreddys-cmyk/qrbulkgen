@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 
-import { blogPosts, homepageStats, landingPages, pricingTiers } from "../lib/content"
+import { blogPosts, formatPlanPrice, homepageStats, landingPages, pricingTiers } from "../lib/content"
 
 export default function HomePageClient() {
   const [activeMobileFeature, setActiveMobileFeature] = useState("shared-dashboard")
@@ -595,7 +595,10 @@ export default function HomePageClient() {
               >
                 {tier.name}
               </p>
-              <p className="mt-4 text-4xl font-black">{tier.price}</p>
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
+                <p className="text-4xl font-black">{formatPlanPrice(tier.monthlyPrice)}</p>
+                {tier.monthlyPrice > 0 && <span className="text-sm">/ month</span>}
+              </div>
               <p className={`mt-2 ${tier.featured ? "text-slate-300" : "text-slate-600"}`}>{tier.billing}</p>
               <p className={`mt-5 leading-7 ${tier.featured ? "text-slate-200" : "text-slate-600"}`}>
                 {tier.summary}

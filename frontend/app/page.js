@@ -2,7 +2,7 @@ import HomePageClient from "../components/HomePageClient"
 import HomeRedirectGuard from "../components/HomeRedirectGuard"
 import { MarketingShell } from "../components/MarketingLayout"
 import StructuredData from "../components/StructuredData"
-import { pricingTiers, siteUrl } from "../lib/content"
+import { pricingCurrency, pricingTiers, siteUrl } from "../lib/content"
 
 export const metadata = {
   title: "QRBulkGen | QR Code, Short URL, Blog, and Generator for Teams",
@@ -27,8 +27,8 @@ export default function Home() {
           offers: pricingTiers.map((tier) => ({
             "@type": "Offer",
             name: tier.name,
-            price: tier.price === "Free" ? "0" : tier.price.replace(/[^0-9.]/g, ""),
-            priceCurrency: "USD",
+            price: tier.monthlyPrice,
+            priceCurrency: pricingCurrency,
           })),
         }}
       />
