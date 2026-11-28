@@ -14,10 +14,26 @@ function SocialLinksLoadingState() {
   )
 }
 
-export default function SocialLinksPage() {
+async function SocialLinksContent({ searchParams }) {
+  const { s, exp, lid } = await searchParams
+  const first = (value) => Array.isArray(value) ? value[0] : value
+  const expiry = Date.parse(first(exp) || "")
+  // eslint-disable-next-line react-hooks/purity -- Evaluate expiry for this server request, then pass a stable value to the client.
+  const isExpired = Number.isFinite(expiry) && expiry < Date.now()
+
+  return (
+    <SocialLinksClientPage
+      encoded={first(s) || ""}
+      linkId={first(lid) || ""}
+      isExpired={isExpired}
+    />
+  )
+}
+
+export default function SocialLinksPage({ searchParams }) {
   return (
     <Suspense fallback={<SocialLinksLoadingState />}>
-      <SocialLinksClientPage />
+      <SocialLinksContent searchParams={searchParams} />
     </Suspense>
   )
 }

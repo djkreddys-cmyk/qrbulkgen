@@ -22,13 +22,14 @@ export default function Navbar() {
   const [session, setSession] = useState(null)
   const [showAppPrompt, setShowAppPrompt] = useState(false)
   const [appPromptMessage, setAppPromptMessage] = useState("")
-  const authed = isAuthenticated()
-  const user = session?.user || getAuthUser()
+  const authed = session?.authenticated ?? false
+  const user = session?.user
 
   useEffect(() => {
-    const loadedSession = loadAuthSession()
-    const loadedUser = getAuthUser()
-    setSession(loadedUser ? { ...loadedSession, user: loadedUser } : loadedSession)
+    const authenticated = isAuthenticated()
+    const loadedUser = authenticated ? getAuthUser() : null
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Browser storage is only available after hydration.
+    setSession(authenticated ? { authenticated, user: loadedUser } : null)
     if (typeof window !== "undefined") {
       const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(window.navigator.userAgent || "")
       const dismissed = window.localStorage.getItem("qrbulkgen-mobile-prompt-dismissed")

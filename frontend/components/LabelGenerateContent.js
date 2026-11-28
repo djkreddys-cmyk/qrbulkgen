@@ -111,14 +111,15 @@ export default function LabelGenerateContent({ mode = "single" }) {
     { value: "custom", label: "Custom", columns: a4Columns, rows: a4Rows },
   ]
 
-  useEffect(() => {
-    const preset = a4PresetOptions.find((option) => option.value === a4Preset)
+  function handleA4PresetChange(nextPreset) {
+    setA4Preset(nextPreset)
+    const preset = a4PresetOptions.find((option) => option.value === nextPreset)
     if (!preset || preset.value === "custom") {
       return
     }
     setA4Columns(preset.columns)
     setA4Rows(preset.rows)
-  }, [a4Preset])
+  }
 
   const barcodeSvg = useMemo(
     () =>
@@ -979,7 +980,7 @@ export default function LabelGenerateContent({ mode = "single" }) {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm">Label Preset</label>
-                  <select value={a4Preset} onChange={(e) => setA4Preset(e.target.value)} className="w-full rounded-xl border p-2.5">
+                  <select value={a4Preset} onChange={(e) => handleA4PresetChange(e.target.value)} className="w-full rounded-xl border p-2.5">
                     {a4PresetOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}

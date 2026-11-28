@@ -119,7 +119,6 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
   const advancedLinearFormats = linearFormats.filter((format) => format.group === "advanced")
   const matrixFormats = BARCODE_FORMATS.filter((format) => format.family === "matrix")
 
-  const [barcodeFamily, setBarcodeFamily] = useState("linear")
   const [barcodeType, setBarcodeType] = useState("Code 128")
   const [value, setValue] = useState("QRBULKGEN-001")
   const [widthPreset, setWidthPreset] = useState("medium")
@@ -160,26 +159,23 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
     { value: "custom", label: "Custom", columns: a4Columns, rows: a4Rows },
   ]
 
-  useEffect(() => {
-    setBarcodeFamily(matrixMode ? "matrix" : "linear")
-  }, [matrixMode])
-
-  useEffect(() => {
-    if (!barcodeRequirements.sample || barcodeRequirements.valid(value)) {
-      return
+  function handleBarcodeTypeChange(nextType) {
+    setBarcodeType(nextType)
+    const requirements = getBarcodeRequirements(nextType)
+    if (requirements.sample && !requirements.valid(value)) {
+      setValue(requirements.sample)
     }
+  }
 
-    setValue(barcodeRequirements.sample)
-  }, [barcodeRequirements, value])
-
-  useEffect(() => {
-    const preset = a4PresetOptions.find((option) => option.value === a4Preset)
+  function handleA4PresetChange(nextPreset) {
+    setA4Preset(nextPreset)
+    const preset = a4PresetOptions.find((option) => option.value === nextPreset)
     if (!preset || preset.value === "custom") {
       return
     }
     setA4Columns(preset.columns)
     setA4Rows(preset.rows)
-  }, [a4Preset])
+  }
 
   const barcodeSvg = useMemo(
     () =>
@@ -489,21 +485,15 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
           <div className="inline-flex overflow-hidden rounded-2xl border border-slate-900 shadow-sm">
                 <button
               type="button"
-              onClick={() => {
-                setBarcodeFamily("linear")
-                setBarcodeType(standardLinearFormats[0]?.value || "Code 128")
-              }}
-              className={`px-4 py-2.5 text-sm font-semibold transition ${barcodeFamily === "linear" ? "bg-slate-950 text-white" : "bg-white text-slate-900 hover:bg-slate-50"}`}
+              onClick={() => handleBarcodeTypeChange(standardLinearFormats[0]?.value || "Code 128")}
+              className={`px-4 py-2.5 text-sm font-semibold transition ${!matrixMode ? "bg-slate-950 text-white" : "bg-white text-slate-900 hover:bg-slate-50"}`}
             >
               Linear Barcode
             </button>
             <button
               type="button"
-              onClick={() => {
-                setBarcodeFamily("matrix")
-                setBarcodeType(matrixFormats[0]?.value || "Data Matrix")
-              }}
-              className={`border-l border-slate-900 px-4 py-2.5 text-sm font-semibold transition ${barcodeFamily === "matrix" ? "bg-slate-950 text-white" : "bg-white text-slate-900 hover:bg-slate-50"}`}
+              onClick={() => handleBarcodeTypeChange(matrixFormats[0]?.value || "Data Matrix")}
+              className={`border-l border-slate-900 px-4 py-2.5 text-sm font-semibold transition ${matrixMode ? "bg-slate-950 text-white" : "bg-white text-slate-900 hover:bg-slate-50"}`}
             >
               Data Matrix
             </button>
@@ -511,8 +501,8 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
 
           <div>
             <label className="mb-1 block text-sm">Barcode Type</label>
-            <select value={barcodeType} onChange={(e) => setBarcodeType(e.target.value)} className="w-full rounded-xl border p-2.5">
-              {barcodeFamily === "matrix" ? (
+            <select value={barcodeType} onChange={(e) => handleBarcodeTypeChange(e.target.value)} className="w-full rounded-xl border p-2.5">
+              {matrixMode ? (
                 matrixFormats.map((format) => (
                   <option key={format.value} value={format.value}>
                     {format.value}
@@ -674,7 +664,7 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm">Label Preset</label>
-                  <select value={a4Preset} onChange={(e) => setA4Preset(e.target.value)} className="w-full rounded-xl border p-2.5">
+                  <select value={a4Preset} onChange={(e) => handleA4PresetChange(e.target.value)} className="w-full rounded-xl border p-2.5">
                     {a4PresetOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
@@ -784,14 +774,16 @@ export default function BarcodeGenerateContent({ mode = "single" }) {
               <button
                 type="button"
                 onClick={handlePrintBarcode}
-                className="rounded-xl bg-black px-4 py-3 text-sm font-semibold text-white"
+                disabled={hasFormatError}
+                className="rounded-xl bg-black px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Print Barcode
               </button>
               <button
                 type="button"
                 onClick={handleExportPdf}
-                className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-900"
+                disabled={hasFormatError}
+                className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Export PDF
               </button>

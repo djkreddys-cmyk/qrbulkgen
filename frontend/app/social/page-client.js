@@ -1,7 +1,6 @@
 "use client"
 
 import { useMemo } from "react"
-import { useSearchParams } from "next/navigation"
 
 import PublicScanTracker from "../../components/PublicScanTracker"
 
@@ -24,13 +23,8 @@ function normalizeExternalUrl(value) {
   }
 }
 
-export default function SocialLinksClientPage() {
-  const searchParams = useSearchParams()
-  const encoded = searchParams.get("s") || ""
+export default function SocialLinksClientPage({ encoded, linkId, isExpired }) {
   const payload = useMemo(() => decodePayload(encoded), [encoded])
-  const expiryValue = searchParams.get("exp") || ""
-  const linkId = searchParams.get("lid") || ""
-  const isExpired = expiryValue ? new Date(expiryValue).getTime() < Date.now() : false
 
   const title = String(payload?.title || "").trim() || "Follow us"
   const links = Array.isArray(payload?.links)

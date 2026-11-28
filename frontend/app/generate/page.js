@@ -32,6 +32,7 @@ export default function GeneratePage() {
     const queryMode = params.get("mode")
     const queryType = params.get("type")
     if (["qr", "short-url", "barcode", "label"].includes(queryType)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Read the initial URL only after the browser session is available.
       setGeneratorType(queryType)
     }
     if (["bulk", "single"].includes(queryMode)) {
