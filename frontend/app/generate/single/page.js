@@ -5,6 +5,7 @@ import QRCodeStyling from "qr-code-styling"
 import Navbar from "../../../components/Navbar"
 import { apiRequest } from "../../../lib/api"
 import { getAuthToken } from "../../../lib/auth"
+import { buildVCard } from "../../../lib/vcard.mjs"
 import {
   DOWNLOAD_RESOLUTIONS,
   getDefaultTrackingMode,
@@ -461,19 +462,7 @@ function buildQrContent(type, fields, appOrigin, ids, socialLinks, expiryDate) {
         : ""
     }
     case "vCard":
-      return [
-        "BEGIN:VCARD",
-        "VERSION:3.0",
-        `N:${fields.lastName || ""};${fields.firstName || ""}`,
-        `FN:${fields.firstName || ""} ${fields.lastName || ""}`.trim(),
-        `ORG:${fields.organization || ""}`,
-        `TITLE:${fields.jobTitle || ""}`,
-        `TEL:${fields.vcardPhone || ""}`,
-        `EMAIL:${fields.vcardEmail || ""}`,
-        `URL:${fields.vcardUrl || ""}`,
-        `ADR:;;${fields.address || ""}`,
-        "END:VCARD",
-      ].join("\n")
+      return buildVCard(fields)
     case "Location":
       return buildLocationUrl(fields)
     case "Youtube":

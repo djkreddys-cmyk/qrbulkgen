@@ -2,9 +2,9 @@ import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 
 import ManagedQrClient from "./ManagedQrClient"
+import { API_BASE_URL, fetchManagedLink, MANAGED_QR_ID_PATTERN } from "../../../lib/managed-qr"
+import { getContactVCard } from "../../../lib/vcard.mjs"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api"
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const HOSTED_TRACKED_TYPES = new Set(["Rating", "Feedback", "PDF", "Image Gallery"])
 
 export const dynamic = "force-dynamic"
@@ -53,22 +53,6 @@ function withManagedLinkId(href, linkId) {
   }
 }
 
-async function fetchManagedLink(linkId) {
-  const response = await fetch(`${API_BASE_URL}/public/qr-links/${linkId}`, {
-    cache: "no-store",
-  })
-
-  if (response.status === 404) {
-    return null
-  }
-
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
-    throw new Error(data?.error?.message || "Unable to load QR destination")
-  }
-  return data?.link || null
-}
-
 async function trackManagedView(requestHeaders, link) {
   try {
     const forwardedFor = requestHeaders.get("x-forwarded-for") || ""
@@ -101,7 +85,7 @@ export default async function ManagedQrPage({ params }) {
   const resolvedParams = await params
   const linkId = String(resolvedParams?.id || "").trim()
 
-  if (!UUID_PATTERN.test(linkId)) {
+  if (!MANAGED_QR_ID_PATTERN.test(linkId)) {
     notFound()
   }
 
@@ -140,6 +124,7 @@ export default async function ManagedQrPage({ params }) {
       kind={kind}
       resolvedContent={resolvedContent}
       openHref={openHref}
+      contactCard={getContactVCard(link)}
     />
   )
 }
